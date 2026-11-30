@@ -1268,6 +1268,7 @@ HUB_CARDS = [
     ("筋斗版本时间轴", "筋斗小圣的版本迭代记录，与 NP 同一维护方式。", "https://jindou.hench.cc.cd", True),
     ("筋斗游戏", "踩云追日的休闲小游戏：蓄力、连跳、云端冲刺。", "https://game.hench.cc.cd/jindou", True),
     ("订阅后台", "Clash 订阅管理：加节点走管理页，订阅地址填 OpenClash。", "https://sub.hench.cc.cd/admin/332402276", True, "https://sub.hench.cc.cd/sub/332402276"),
+    ("WARP 转换器", "自建 WARP 账号转换器：一键注册 Cloudflare WARP，生成 Clash / sing-box 配置。", "https://warp.hench.cc.cd", True),
     ("授权管理", "NOVX 授权管理前端：发码、查询与解绑（需管理口令）。", "https://license.hench.cc.cd/admin", True),
     ("大金刷机指南", "大金 AB 版传感器串口刷机：J2 接线、GPIO0 短接进 BOOT、esptool 刷 2.2.49。", "daikin-flash.html", False),
     ("解密工具", "粘贴混淆代码直接解：JS 与 Python 解压解码。", "decode.html", False),
@@ -1300,7 +1301,7 @@ def _hub_card(name, desc, href, ext, extra=None):
 # tg-webdav-worker 与 10 个预览 Pages、D1 notes-db）。改清单时同步改 SERVICES_UPDATED。
 # 地址口径：有自定义域名的用自定义域名，其余用 https://<名字>.hench.workers.dev
 # 或 <名字>.pages.dev；简介按审计报告与项目用途写，不确定的只写通用描述。
-SERVICES_UPDATED = "2026-11-09"
+SERVICES_UPDATED = "2026-11-30"
 
 SERVICES_WORKERS = [
     ("cfchat", "CFChat 聊天应用：频道、Telegram 桥接与语音通话。", "https://cfchat.hench.workers.dev"),
@@ -1321,6 +1322,7 @@ SERVICES_PAGES = [
     ("script-hub", "Loon／Surge 脚本中心。", "https://script-hub-5vv.pages.dev"),
     ("otterhub", "OtterHub 服务站。", "https://tg.hench.us.ci"),
     ("serial-tool", "串口工具。", "https://serial-tool-474.pages.dev"),
+    ("warp-converter", "WARP 转换器：一键注册 Cloudflare WARP，生成 Clash / sing-box 配置。", "https://warp.hench.cc.cd"),
 ]
 
 def build_services():
