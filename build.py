@@ -1276,6 +1276,7 @@ HUB_CARDS = [
     ("私密记事本", "站长自用的私密记事本，有自己的密码。", "notepad.html", False),
     ("EdgeSSH", "个人 WebSSH 工作台：浏览器里直连家里的机器。", "https://ssh.hench.cc.cd", True),
     ("服务清单", "Cloudflare 在用的 Workers 与 Pages 清单。", "services.html", False),
+    ("免费项目库", "成功拿到的免费项目索引：Neon、Upstash、Mistral、Cohere、Gemini，含额度、用途与凭证位置。", "free-projects.html", False),
 ]
 
 HOME_CARDS = [
@@ -1348,6 +1349,119 @@ def build_services():
     open(os.path.join(SITE, "services.html"), "w", encoding="utf-8").write(
         page("服务清单 · 开发日志", "Cloudflare 上在用的 Workers 与 Pages 清单：名字、地址与简介。", "index.html", body))
     print(f"services -> services.html ({len(SERVICES_WORKERS)} workers + {len(SERVICES_PAGES)} pages)")
+
+# ---------------- 免费项目库（成功拿到的免费档，2026-11-25 起盘点） ----------------
+# 数据来源：~/workspace/daily-free-offers/queue.md（每日免费福利队列）实录。
+# 本页只记索引（额度、用途、凭证放在哪），绝不写任何密钥、口令、连接串；
+# 凭证只写位置（TG 收藏消息号、控制台内可查），用的时候去那里取。
+# 新项目拿到后往 FREE_PROJECTS 里加一条，同步改 FREE_PROJECTS_UPDATED。
+FREE_PROJECTS_UPDATED = "2026-12-01"
+
+FREE_PROJECTS = [
+    {
+        "name": "Neon",
+        "what": "Postgres 数据库",
+        "plan": "Free：1 GB 存储／项目、每月 100 CU-hours、自动扩至 2 CU、闲置 5 分钟缩至零、每项目 10 个分支、5 GB 出站",
+        "detail": "项目 free-project · 库 neondb · Postgres 18 · 区域 AWS 新加坡",
+        "account": "heweiaixue@gmail.com",
+        "date": "2026-12-01",
+        "console": "https://console.neon.tech",
+        "use": "关系数据库：结构化数据、复杂查询、分支开发测试",
+        "cred": "连接串在控制台内可查（本页不贴）；AI Gateway 不碰（需绑卡）",
+        "keepalive": "不需要：闲置不暂停、不删数据",
+    },
+    {
+        "name": "Upstash",
+        "what": "Redis 数据库",
+        "plan": "Free：250 MB 数据、每月 500K 命令、10 GB 带宽、1 个库",
+        "detail": "库 free-redis · 区域 ap-northeast-1 东京（AWS）",
+        "account": "heweiaixue@gmail.com",
+        "date": "2026-12-01",
+        "console": "https://console.upstash.com",
+        "use": "缓存、限流、队列、计数器",
+        "cred": "REST token 在 TG 收藏，保活脚本运行时现取（本页不贴值）",
+        "keepalive": "每周一 09:00 PING 保活（防 30 天无操作归档）",
+    },
+    {
+        "name": "Mistral AI",
+        "what": "AI 模型 API",
+        "plan": "免费模式：按请求／分钟、token／分钟、token／月封顶（数字在控制台 Limits 页）",
+        "detail": "工作区 heweiaixue / Default Workspace · API key default 已建（永不过期）",
+        "account": "heweiaixue@gmail.com",
+        "date": "2026-11-29",
+        "console": "https://console.mistral.ai",
+        "use": "AI 模型调用",
+        "cred": "key 在 TG 收藏第 43638 条（本页不贴值）",
+        "keepalive": "不需要",
+    },
+    {
+        "name": "Cohere",
+        "what": "AI 文本生成 API",
+        "plan": "Trial：每月 1,000 次 API 调用，仅评估／测试",
+        "detail": "Trial key「default」已自动生成",
+        "account": "heweiaixue@gmail.com",
+        "date": "2026-11-29",
+        "console": "https://dashboard.cohere.com",
+        "use": "文本生成评估",
+        "cred": "key 值未记录（控制台只显示掩码）；要用时在控制台 API Keys 页新建 Trial key，生成时当场复制",
+        "keepalive": "不需要",
+    },
+    {
+        "name": "Google Gemini API",
+        "what": "AI 模型 API",
+        "plan": "免费层级，未设结算信息",
+        "detail": "AI Studio key「Gemini API Key」· 项目 daili / daili-163205",
+        "account": "heweiaixue@gmail.com",
+        "date": "2026-11-25",
+        "console": "https://aistudio.google.com",
+        "use": "Gemini 模型调用",
+        "cred": "密钥在 AI Studio 账号内可查（本页不贴值）",
+        "keepalive": "不需要",
+    },
+]
+
+FREE_PROJECTS_PENDING = [
+    ("natbox.io 免费 VPS", "账号已注册，持续 Sold out；每 30 分钟自动监控，有名额自动领。"),
+    ("SambaNova", "卡 reCAPTCHA，待用户亲手过验证。"),
+    ("NVIDIA", "密码已填，待用户亲手过 hCaptcha。"),
+    ("中国电信 10 亿 Tokens", "需手机号＋短信码，截止 2026-12-15。"),
+    ("Nebius", "审核中，暂无批复。"),
+]
+
+def build_free_projects():
+    cards = ""
+    for p in FREE_PROJECTS:
+        rows = "".join(
+            f"<p><b>{html.escape(k)}：</b>{html.escape(v)}</p>" for k, v in
+            [("档位", p["plan"]), ("详情", p["detail"]), ("账号", p["account"]),
+             ("拿到日期", p["date"]), ("能干嘛", p["use"]), ("凭证在哪", p["cred"]),
+             ("保活", p["keepalive"])])
+        cards += f"""<div class="card">
+      <div class="row1"><span class="pname">{html.escape(p["name"])}</span><span class="st ok"><i></i>已部署</span></div>
+      <div class="pdesc">{html.escape(p["what"])}</div>{rows}
+      <div class="plink"><a href="{html.escape(p["console"], quote=True)}" target="_blank" rel="noopener" style="color:var(--gold-hi)">控制台 →</a></div></div>"""
+    pend = "".join(
+        f"<p><b>{html.escape(n)}：</b>{html.escape(d)}</p>" for n, d in FREE_PROJECTS_PENDING)
+    body = f"""
+<div class="wrap">
+  <article class="article">
+    <a class="backlink" href="index.html">← 返回入口总汇</a>
+    <h1>免费项目库</h1>
+    <div class="ameta"><span class="tagchip">免费档</span><span class="post-date">更新于 {FREE_PROJECTS_UPDATED} · 共 {len(FREE_PROJECTS)} 个已部署项目</span></div>
+    <div class="body">
+      <p>成功拿到的免费项目索引，留个底，免得忘记；以后要用，直接从这里拿。只记额度、用途与凭证位置，<b>本页不含任何密钥、口令、连接串</b>，凭证用的时候去写的位置取。</p>
+      <h2>已部署（{len(FREE_PROJECTS)}）</h2>
+      <div class="grid">{cards}</div>
+      <h2>还在等／没拿到</h2>
+      {pend}
+      <hr>
+      <p>新项目拿到后往这里加一条。已排除的（无免费档、关闭注册、要绑卡等）不列，见每日免费福利队列记录。</p>
+    </div>
+  </article>
+</div>"""
+    open(os.path.join(SITE, "free-projects.html"), "w", encoding="utf-8").write(
+        page("免费项目库 · 开发日志", "成功拿到的免费项目索引：Neon、Upstash、Mistral、Cohere、Gemini，含额度、用途与凭证位置。", "index.html", body))
+    print(f"free-projects -> free-projects.html ({len(FREE_PROJECTS)} projects)")
 
 def build_guide():
     guide_body = """
@@ -1429,3 +1543,4 @@ if __name__ == "__main__":
     build()
     build_guide()
     build_services()
+    build_free_projects()
