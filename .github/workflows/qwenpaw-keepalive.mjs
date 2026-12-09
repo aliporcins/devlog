@@ -30,7 +30,38 @@ try {
     await page.locator('input[type="text"], input:not([type])').first().fill(EMAIL);
   }
   await page.locator('input[type="password"]').first().fill(password);
+  // 2026-12-09 fix: the login form now has a Terms-of-Service checkbox
+  // above the submit button, and the submit button stays disabled until
+  // it is checked. Filling email+password alone never enables it, which
+  // is why button[type="submit"] clicks timed out (run 47958295083,
+  // run 48179679206). Check it first, then wait for the button to enable.
+  const checkbox = page.locator('input[type="checkbox"]').first();
+  if (await checkbox.count()) {
+    try {
+      await checkbox.check({ timeout: 10000 });
+      console.log('Terms checkbox checked');
+    } catch (e) {
+      console.log('Terms checkbox check failed (continuing):', e.message);
+    }
+  } else {
+    console.log('No checkbox found on login form');
+  }
   const submit = page.locator('button[type="submit"]').first();
+  try {
+    await page.waitForFunction(
+      () => {
+        const b = document.querySelector('button[type="submit"]');
+        return b && !b.disabled;
+      },
+      null,
+      { timeout: 30000 }
+    );
+    console.log('Submit button is enabled');
+  } catch {
+    const disabled = await submit.evaluate((b) => b.disabled).catch(() => 'unknown');
+    console.log('Submit button still disabled after 30s, disabled =', disabled);
+    throw new Error('Login submit button never became enabled (checkbox checked, fields filled)');
+  }
   if (await submit.count()) {
     await submit.click();
   } else {
