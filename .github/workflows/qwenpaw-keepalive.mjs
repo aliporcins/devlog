@@ -86,8 +86,28 @@ try {
     buttons: [...document.querySelectorAll('button,a')].map(e => (e.innerText||'').trim()).filter(Boolean).slice(0, 60),
   }));
   console.log('Deploy page dump:', JSON.stringify(dump));
-  const openBtn = page.locator('button:has-text("Open"), a:has-text("Open"), button:has-text("QWENPAW"), a:has-text("QWENPAW"), button:has-text("打开"), a:has-text("打开")').first();
-  await openBtn.waitFor({ state: 'visible', timeout: 30000 });
+  // Dismiss cookie / notice overlays that can intercept clicks.
+  for (const label of ['Necessary only', 'Got it']) {
+    const b = page.getByRole('button', { name: label }).first();
+    if (await b.count()) { try { await b.click({ timeout: 3000 }); console.log('Dismissed:', label); } catch {} }
+  }
+  // 2026-12-28 root cause: instance state is "Failed" ("Waiting for deploy
+  // command..."), so there is no Open button at all — only "Recreate App".
+  // Recreate (redeploy) it, then wait for the Open button to appear.
+  if (dump.text.includes('Failed') && dump.buttons.includes('Recreate App')) {
+    console.log('Instance Failed; clicking Recreate App');
+    await page.getByRole('button', { name: 'Recreate App' }).first().click();
+    await page.waitForTimeout(5000);
+    // Confirm dialog if one appears.
+    for (const label of ['Confirm', 'Recreate', 'OK', '确认', '确定']) {
+      const b = page.getByRole('button', { name: label, exact: true }).first();
+      if (await b.count() && await b.isVisible().catch(() => false)) {
+        try { await b.click({ timeout: 3000 }); console.log('Confirmed recreate:', label); break; } catch {}
+      }
+    }
+  }
+  const openBtn = page.locator('button, a').filter({ hasText: /^\s*Open\s+QWENPAW\s*$/i }).first();
+  await openBtn.waitFor({ state: 'visible', timeout: 300000 });
   const pagesBefore = context.pages().length;
   await openBtn.click();
   // The button opens the app in a new tab (or navigates this tab).
