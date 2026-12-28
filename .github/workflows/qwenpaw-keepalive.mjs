@@ -106,8 +106,19 @@ try {
       }
     }
   }
-  const openBtn = page.locator('button, a').filter({ hasText: /^\s*Open\s+QWENPAW\s*$/i }).first();
-  await openBtn.waitFor({ state: 'visible', timeout: 300000 });
+  // Poll with reloads: recreate/deploy progress may need a fresh page.
+  let openBtn = page.locator('button, a').filter({ hasText: /^\s*Open\s+QWENPAW\s*$/i }).first();
+  const openDeadline = Date.now() + 600000;
+  while (Date.now() < openDeadline) {
+    if (await openBtn.isVisible().catch(() => false)) break;
+    await page.waitForTimeout(30000);
+    await page.reload({ waitUntil: 'domcontentloaded', timeout: 60000 }).catch(() => {});
+    await page.waitForTimeout(5000);
+    const st = await page.evaluate(() => document.body.innerText.slice(0, 800)).catch(() => '');
+    console.log('Deploy poll:', JSON.stringify(st.replace(/\n+/g, ' | ').slice(0, 500)));
+    openBtn = page.locator('button, a').filter({ hasText: /^\s*Open\s+QWENPAW\s*$/i }).first();
+  }
+  await openBtn.waitFor({ state: 'visible', timeout: 10000 });
   const pagesBefore = context.pages().length;
   await openBtn.click();
   // The button opens the app in a new tab (or navigates this tab).
