@@ -116,6 +116,7 @@ try {
     await page.waitForTimeout(5000);
     const st = await page.evaluate(() => document.body.innerText.slice(0, 800)).catch(() => '');
     console.log('Deploy poll:', JSON.stringify(st.replace(/\n+/g, ' | ').slice(0, 500)));
+    if (st.includes('Sign in to GitHub')) throw new Error('Recreate requires GitHub OAuth authorization (agentscope-platform) — needs one manual authorization in a browser');
     openBtn = page.locator('button, a').filter({ hasText: /^\s*Open\s+QWENPAW\s*$/i }).first();
   }
   await openBtn.waitFor({ state: 'visible', timeout: 10000 });
