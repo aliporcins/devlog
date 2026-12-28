@@ -77,9 +77,19 @@ try {
 
   // 2. Open the app through the deploy page's Open button.
   await page.goto(DEPLOY_URL, { waitUntil: 'domcontentloaded', timeout: 60000 });
-  await page.waitForSelector('text=Open QWENPAW', { timeout: 60000 });
+  // 2026-12-28: Open QWENPAW text vanished (failing since 2026-12-11).
+  // Wait for SPA render, dump page state for diagnosis, try variants.
+  await page.waitForTimeout(8000);
+  const dump = await page.evaluate(() => ({
+    url: location.href,
+    text: document.body.innerText.slice(0, 2000),
+    buttons: [...document.querySelectorAll('button,a')].map(e => (e.innerText||'').trim()).filter(Boolean).slice(0, 60),
+  }));
+  console.log('Deploy page dump:', JSON.stringify(dump));
+  const openBtn = page.locator('button:has-text("Open"), a:has-text("Open"), button:has-text("QWENPAW"), a:has-text("QWENPAW"), button:has-text("打开"), a:has-text("打开")').first();
+  await openBtn.waitFor({ state: 'visible', timeout: 30000 });
   const pagesBefore = context.pages().length;
-  await page.getByText('Open QWENPAW').first().click();
+  await openBtn.click();
   // The button opens the app in a new tab (or navigates this tab).
   let target = page;
   const deadline = Date.now() + 30000;
